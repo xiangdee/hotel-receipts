@@ -109,9 +109,12 @@
     body { background: #fff; }
     .topbar, .panel, .stage-note, .toast { display: none !important; }
     .layout { display: block; padding: 0; max-width: none; }
-    body.view-phone .phone-wrap { display: flex !important; }
-    .phone { box-shadow: none; border-radius: 0; }
-    .viewswitch { display: none !important; }
+    @page { margin: 8mm; }
+    body.view-phone .phone-wrap { display: flex !important; padding: 0; }
+    .phone { box-shadow: none; break-inside: avoid; }
+    body.exp-nodev .phone { border: 0; border-radius: 0; }
+    body.exp-nodev .phone .ph-status, body.exp-nodev .phone .ph-home { display: none; }
+    .viewswitch, .devopt, .viewrow { display: none !important; }
     .paper-wrap { overflow: visible; padding: 0; }
     .paper { box-shadow: none; margin: 0; width: auto; border-radius: 0; }
   }
@@ -121,29 +124,35 @@
   body.view-phone .paper-wrap { display: none; }
   body:not(.view-phone) .phone-wrap { display: none; }
   .phone-wrap { display: flex; justify-content: center; padding: 4px 0 10px; }
-  .phone { --pc: #1f5f4a; width: 390px; background: #f2f3f5; color: #14161a; border-radius: 38px; overflow: hidden; box-shadow: 0 0 0 9px #14161a, 0 18px 50px rgba(0,0,0,.28); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; position: relative; }
-  .ph-status { display: flex; justify-content: space-between; align-items: center; padding: 14px 26px 6px; font-size: 15px; font-weight: 650; background: #fff; }
-  .ph-status .r { display: flex; align-items: center; gap: 6px; font-size: 13px; }
-  .ph-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 12px; background: #fff; font-weight: 650; font-size: 17px; }
-  .ph-bar svg { width: 22px; height: 22px; }
-  .ph-hero { background: #fff; text-align: center; padding: 6px 22px 22px; border-bottom: 1px solid #e6e8ec; }
-  .ph-logo { width: 54px; height: 54px; border-radius: 14px; object-fit: contain; background: #fff; border: 1px solid #e6e8ec; margin: 4px auto 8px; display: block; }
-  .ph-hname { font-size: 14px; color: #5b616b; }
-  .ph-check { width: 58px; height: 58px; border-radius: 50%; background: var(--pc); margin: 14px auto 10px; display: grid; place-items: center; }
-  .ph-check svg { width: 30px; height: 30px; }
-  .ph-state { font-size: 15px; font-weight: 650; color: var(--pc); }
-  .ph-amt { font-size: 34px; font-weight: 750; letter-spacing: -.5px; margin: 4px 0 2px; }
-  .ph-when { font-size: 13px; color: #6b717b; }
-  .ph-card { background: #fff; border-radius: 16px; margin: 12px 14px 0; padding: 6px 16px; }
-  .ph-card h4 { margin: 12px 0 2px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #8a909a; font-weight: 650; }
-  .ph-row { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; font-size: 14px; border-bottom: 1px solid #eef0f3; }
+  .phone { --pc: #1f5f4a; width: 340px; background: #f2f3f5; color: #14161a; border: 7px solid #14161a; border-radius: 38px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.28); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; position: relative; }
+  .ph-status { display: flex; justify-content: space-between; align-items: center; padding: 10px 22px 4px; font-size: 13px; font-weight: 650; background: #fff; }
+  .ph-status .r { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+  .ph-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 14px 8px; background: #fff; font-weight: 650; font-size: 14px; }
+  .ph-bar svg { width: 18px; height: 18px; }
+  .ph-hero { background: #fff; text-align: center; padding: 2px 18px 12px; border-bottom: 1px solid #e6e8ec; }
+  .ph-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: contain; background: #fff; border: 1px solid #e6e8ec; margin: 2px auto 4px; display: block; }
+  .ph-hname { font-size: 12px; color: #5b616b; }
+  .ph-check { width: 38px; height: 38px; border-radius: 50%; background: var(--pc); margin: 8px auto 5px; display: grid; place-items: center; }
+  .ph-check svg { width: 20px; height: 20px; }
+  .ph-state { font-size: 13px; font-weight: 650; color: var(--pc); }
+  .ph-amt { font-size: 26px; font-weight: 750; letter-spacing: -.4px; margin: 1px 0; }
+  .ph-when { font-size: 11px; color: #6b717b; }
+  .ph-card { background: #fff; border-radius: 12px; margin: 8px 10px 0; padding: 2px 12px; }
+  .ph-card h4 { margin: 8px 0 0; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #8a909a; font-weight: 650; }
+  .ph-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 12px; line-height: 1.25; border-bottom: 1px solid #eef0f3; }
   .ph-row:last-child { border-bottom: 0; }
   .ph-row span:first-child { color: #6b717b; flex: none; }
   .ph-row span:last-child { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
-  .ph-row.total span { color: #14161a; font-size: 16px; font-weight: 750; }
-  .ph-note { margin: 14px 22px 0; text-align: center; font-size: 12px; color: #8a909a; line-height: 1.4; }
-  .ph-home { height: 5px; width: 134px; background: #14161a; border-radius: 3px; margin: 22px auto 9px; }
-  @media (max-width: 460px) { .phone { width: 100%; max-width: 390px; } }
+  .ph-row.total span { color: #14161a; font-size: 13px; font-weight: 750; }
+  .ph-note { margin: 8px 16px 0; text-align: center; font-size: 10px; color: #8a909a; line-height: 1.4; }
+  .ph-home { height: 4px; width: 110px; background: #14161a; border-radius: 2px; margin: 10px auto 7px; }
+  @media (max-width: 400px) { .phone { width: calc(100% - 18px); max-width: 340px; } }
+  .devopt { display: flex; align-items: center; gap: 8px; margin: 0 0 12px 14px; font-size: 14px; color: var(--muted); }
+  .devopt input { width: 16px; height: 16px; }
+  .viewrow { display: flex; flex-wrap: wrap; align-items: center; }
+  body:not(.view-phone) .devopt { display: none; }
+  .phone.nodev { border: 0; border-radius: 0; box-shadow: none; }
+  .phone.nodev .ph-status, .phone.nodev .ph-home { display: none; }
   .imgview { position: fixed; inset: 0; background: rgba(20,18,14,.82); z-index: 50; display: none; flex-direction: column; align-items: center; gap: 12px; padding: 16px; overflow: auto; }
   .imgview.open { display: flex; }
   .imgview img { width: min(100%, 760px); height: auto; border-radius: 6px; background: #fff; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
@@ -288,8 +297,11 @@
 
   <section class="stage" aria-label="Receipt preview">
     <div class="stage-note">Live preview. Everything on the left updates it. Download PDF saves it as <b id="fileNameHint"></b>.</div>
-    <div class="viewswitch" role="group" aria-label="Receipt view">
-      <button id="vDoc" aria-pressed="true">Document</button><button id="vPhone" aria-pressed="false">Phone</button>
+    <div class="viewrow">
+      <div class="viewswitch" role="group" aria-label="Receipt view">
+        <button id="vDoc" aria-pressed="true">Document</button><button id="vPhone" aria-pressed="false">Phone</button>
+      </div>
+      <label class="devopt"><input type="checkbox" id="withDevice"> Show phone frame &amp; status bar in PDF / image / print</label>
     </div>
     <div class="paper-wrap">
       <article class="paper" id="paper"></article>
@@ -482,6 +494,9 @@
   /* ───────── Phone (mobile) view ───────── */
   const VIEW_KEY = 'hotelReceipts.view.v1';
   let view = load(VIEW_KEY) === 'doc' ? 'doc' : 'phone';
+  const DEV_KEY = 'hotelReceipts.withDevice.v1';
+  let withDevice = load(DEV_KEY) === true;
+  function applyDevice() { document.body.classList.toggle('exp-nodev', !withDevice); $('#withDevice').checked = withDevice; save(DEV_KEY, withDevice); }
   function applyView() {
     document.body.classList.toggle('view-phone', view === 'phone');
     $('#vDoc').setAttribute('aria-pressed', String(view === 'doc'));
@@ -492,6 +507,11 @@
     if (!s) return '';
     const [y, m, d] = s.split('-').map(Number);
     return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function shortDay(s) {
+    if (!s) return '';
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   }
   function renderPhone() {
     const s = draft.stay, c = draft.charges, p = draft.payment, h = hotel, ph = draft.phone, t = compute();
@@ -529,10 +549,10 @@
         '<div class="ph-hname">' + esc(h.name) + '</div>' +
         '<div class="ph-check">' + checkIcon + '</div><div class="ph-state">' + state + '</div>' +
         '<div class="ph-amt">' + money(shown) + '</div><div class="ph-when">' + esc(shortDate(p.date || s.issued)) + '</div></div>' +
-      '<div class="ph-card"><h4>Stay</h4>' + row('Guest', s.guest) + row('Check-in', shortDate(s.checkIn)) + row('Check-out', shortDate(s.checkOut)) +
-        row('Room', (s.room || '') + (s.roomNo ? ' · ' + s.roomNo : '')) + row('Guests', s.guests) + row('Duration', nights) + '</div>' +
+      '<div class="ph-card"><h4>Stay</h4>' + row('Guest', s.guest + (num(s.guests) > 1 ? ' (+' + (num(s.guests) - 1) + ')' : '')) + row('Stay', shortDay(s.checkIn) + ' → ' + shortDay(s.checkOut) + ' · ' + nights) +
+        row('Room', (s.room || '') + (s.roomNo ? ' · ' + s.roomNo : '')) + '</div>' +
       '<div class="ph-card"><h4>Charges</h4>' + charges + '</div>' +
-      '<div class="ph-card"><h4>Details</h4>' + row('Receipt no.', s.receiptNo) + row('Booking ref.', s.bookingRef) + row('Method', p.method) + row('Reference', p.reference) + '</div>' +
+      '<div class="ph-card"><h4>Details</h4>' + row('Receipt', s.receiptNo) + row('Booking ref.', s.bookingRef) + row('Method', p.method) + row('Reference', p.reference) + '</div>' +
       (h.note || h.footer ? '<div class="ph-note">' + esc([h.note, h.footer].filter(Boolean).join(' ')) + '</div>' : '') +
       '<div class="ph-home"></div>';
   }
@@ -802,7 +822,7 @@
     try {
       if (view === 'phone') {
         const canvas = await capture($('#phone'), 3);
-        const w = $('#phone').offsetWidth, h = $('#phone').offsetHeight;
+        const w = Math.round(canvas.width / 3), h = Math.round(canvas.height / 3);
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ unit: 'px', format: [w, h], orientation: w > h ? 'l' : 'p', hotfixes: ['px_scaling'] });
         pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, w, h);
@@ -819,8 +839,12 @@
   async function capture(el, scale) {
     if (!window.html2canvas) throw new Error('The image library did not load.');
     const id = el.id;
-    return html2canvas(el, { scale, backgroundColor: view === 'phone' ? '#f2f3f5' : '#ffffff', useCORS: true,
-      onclone: (d) => { const p = d.getElementById(id); p.style.boxShadow = 'none'; p.style.margin = '0'; p.style.borderRadius = '0'; } });
+    const framed = view === 'phone' && withDevice;
+    return html2canvas(el, { scale, backgroundColor: view === 'phone' && !framed ? '#f2f3f5' : '#ffffff', useCORS: true,
+      onclone: (d) => {
+        const p = d.getElementById(id); p.style.boxShadow = 'none'; p.style.margin = '0';
+        if (view === 'phone' && !framed) p.classList.add('nodev'); else if (!framed) p.style.borderRadius = '0';
+      } });
   }
   $('#btnImg').addEventListener('click', async () => {
     const btn = $('#btnImg'); btn.disabled = true; btn.textContent = 'Preparing…';
@@ -844,6 +868,8 @@
   $('#imgClose').addEventListener('click', () => $('#imgview').classList.remove('open'));
   $('#vDoc').addEventListener('click', () => { view = 'doc'; applyView(); });
   $('#vPhone').addEventListener('click', () => { view = 'phone'; applyView(); });
+  $('#withDevice').addEventListener('change', (e) => { withDevice = e.target.checked; applyDevice(); });
+  applyDevice();
   applyView();
   $('#btnPrint').addEventListener('click', () => window.print());
 
