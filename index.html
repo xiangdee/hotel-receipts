@@ -112,6 +112,10 @@
     .paper-wrap { overflow: visible; padding: 0; }
     .paper { box-shadow: none; margin: 0; width: auto; border-radius: 0; }
   }
+  .imgview { position: fixed; inset: 0; background: rgba(20,18,14,.82); z-index: 50; display: none; flex-direction: column; align-items: center; gap: 12px; padding: 16px; overflow: auto; }
+  .imgview.open { display: flex; }
+  .imgview img { width: min(100%, 760px); height: auto; border-radius: 6px; background: #fff; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+  .imgview p { color: #fff; margin: 0; text-align: center; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -123,6 +127,7 @@
   <button class="btn danger" id="btnReset" title="Put every field back to the demo values">Reset to demo</button>
   <button class="btn" id="btnPrint">Print</button>
   <button class="btn primary" id="btnPdf">Download PDF</button>
+  <button class="btn" id="btnImg">Save as image</button>
 </header>
 
 <main class="layout">
@@ -249,7 +254,9 @@
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="imgview" id="imgview"><p id="imgHint">Press and hold the receipt, then choose <b>Save to Photos</b>.</p><img id="imgOut" alt="Receipt"><div style="display:flex;gap:8px"><a class="btn primary" id="imgDl" style="text-decoration:none">Download PNG</a><button class="btn" id="imgClose">Close</button></div></div>
 <script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/html2canvas.min.js"></script>
 <script>
 (function () {
   'use strict';
@@ -688,6 +695,27 @@
     } catch (err) { toast(err.message || 'Could not create the PDF.'); }
     finally { btn.disabled = false; }
   });
+
+  $('#btnImg').addEventListener('click', async () => {
+    const btn = $('#btnImg'); btn.disabled = true; btn.textContent = 'Preparing…';
+    try {
+      if (!window.html2canvas) throw new Error('The image library did not load.');
+      const canvas = await html2canvas($('#paper'), { scale: 2, backgroundColor: '#ffffff', useCORS: true, onclone: (d) => { const p = d.getElementById('paper'); p.style.boxShadow = 'none'; p.style.margin = '0'; p.style.borderRadius = '0'; } });
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+      if (!blob) throw new Error('Could not create the image.');
+      const name = receiptFileName().replace(/\.pdf$/, '.png');
+      const file = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: name }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      const url = URL.createObjectURL(blob);
+      $('#imgOut').src = url; const a = $('#imgDl'); a.href = url; a.download = name;
+      $('#imgview').classList.add('open');
+    } catch (err) { toast(err.message || 'Could not create the image.'); }
+    finally { btn.disabled = false; btn.textContent = 'Save as image'; }
+  });
+  $('#imgClose').addEventListener('click', () => $('#imgview').classList.remove('open'));
   $('#btnPrint').addEventListener('click', () => window.print());
 
   // "New receipt" takes the next number in the series (R-2412-0001 → R-2412-0002).
