@@ -113,7 +113,7 @@
     body.view-phone .phone-wrap { display: flex !important; padding: 0; }
     .phone { box-shadow: none; break-inside: avoid; }
     body.exp-nodev .phone { border: 0; border-radius: 0; }
-    body.exp-nodev .phone .ph-status, body.exp-nodev .phone .ph-home { display: none; }
+    body.exp-nodev .phone .ph-home { display: none; }
     .viewswitch, .devopt, .viewrow { display: none !important; }
     .paper-wrap { overflow: visible; padding: 0; }
     .paper { box-shadow: none; margin: 0; width: auto; border-radius: 0; }
@@ -152,7 +152,7 @@
   .viewrow { display: flex; flex-wrap: wrap; align-items: center; }
   body:not(.view-phone) .devopt { display: none; }
   .phone.nodev { border: 0; border-radius: 0; box-shadow: none; }
-  .phone.nodev .ph-status, .phone.nodev .ph-home { display: none; }
+  .phone.nodev .ph-home { display: none; }
   .imgview { position: fixed; inset: 0; background: rgba(20,18,14,.82); z-index: 50; display: none; flex-direction: column; align-items: center; gap: 12px; padding: 16px; overflow: auto; }
   .imgview.open { display: flex; }
   .imgview img { width: min(100%, 760px); height: auto; border-radius: 6px; background: #fff; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
@@ -301,7 +301,7 @@
       <div class="viewswitch" role="group" aria-label="Receipt view">
         <button id="vDoc" aria-pressed="true">Document</button><button id="vPhone" aria-pressed="false">Phone</button>
       </div>
-      <label class="devopt"><input type="checkbox" id="withDevice"> Show phone frame &amp; status bar in PDF / image / print</label>
+      <label class="devopt"><input type="checkbox" id="withDevice"> Show phone frame (bezel) in PDF / image / print</label>
     </div>
     <div class="paper-wrap">
       <article class="paper" id="paper"></article>
