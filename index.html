@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel Receipt Maker</title>
+<style>
+  :root {
+    --bg: #f4f2ee; --card: #ffffff; --line: #e4e0d8; --text: #1f2421; --muted: #6b716d;
+    --brand: #1f5f4a; --brand-ink: #ffffff; --danger: #b42318;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 14px 22px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  .topbar h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: .1px; }
+  .topbar .spacer { flex: 1; }
+  .btn { border: 1px solid var(--line); background: var(--card); padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 550; font-size: 14px; }
+  .btn:hover { background: #faf8f4; }
+  .btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.small { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+  .btn.danger { color: var(--danger); }
+
+  .layout { display: grid; grid-template-columns: minmax(340px, 440px) 1fr; gap: 22px; padding: 22px; max-width: 1280px; margin: 0 auto; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; padding: 14px; } }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); background: #faf8f4; }
+  .tab { flex: 1; padding: 11px 6px; border: 0; background: none; cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--muted); border-bottom: 2px solid transparent; }
+  .tab[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); background: var(--card); }
+  .pane { padding: 18px; display: none; }
+  .pane.active { display: block; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field > span, .label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  input[type=text], input[type=email], input[type=number], input[type=date], select, textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; min-width: 0;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--brand) 35%, transparent); border-color: var(--brand); }
+  textarea { resize: vertical; min-height: 64px; }
+  .hint { font-size: 12px; color: var(--muted); margin: -6px 0 12px; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .logo-box { display: flex; gap: 14px; align-items: center; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; margin-bottom: 14px; background: #fcfbf8; }
+  .logo-box .thumb { width: 84px; height: 58px; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: none; }
+  .logo-box .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .logo-box .actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px; }
+  .check input { width: 17px; height: 17px; accent-color: var(--brand); }
+
+  .items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .item { display: grid; grid-template-columns: 1fr 58px 84px 30px; gap: 6px; align-items: center; }
+  .item .x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 4px; }
+  .item .x:hover { color: var(--danger); }
+  .item-head { display: grid; grid-template-columns: 1fr 58px 84px 30px; gap: 6px; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+
+  /* ── Receipt preview ── */
+  .stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .stage-note { font-size: 12.5px; color: var(--muted); }
+  .paper-wrap { overflow-x: auto; padding-bottom: 6px; }
+  .paper {
+    width: 794px; min-height: 1000px; background: #fff; margin: 0 auto; padding: 56px 58px; border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 14px 40px -18px rgba(0,0,0,.28); color: #1d2220; font-size: 13.5px; position: relative;
+  }
+  .r-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; padding-bottom: 22px; border-bottom: 3px solid var(--rc, #1f5f4a); }
+  .r-brand { display: flex; gap: 16px; align-items: center; min-width: 0; }
+  .r-brand img { max-width: 120px; max-height: 64px; object-fit: contain; }
+  .r-name { font-size: 22px; font-weight: 750; line-height: 1.15; }
+  .r-tag { color: #6b716d; font-size: 12.5px; margin-top: 2px; }
+  .r-contact { text-align: right; font-size: 12px; color: #4a504d; line-height: 1.55; white-space: pre-line; }
+  .r-title { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 0 16px; }
+  .r-title h2 { margin: 0; font-size: 26px; letter-spacing: 2.5px; color: var(--rc, #1f5f4a); font-weight: 800; }
+  .r-badge { border: 2px solid var(--rc, #1f5f4a); color: var(--rc, #1f5f4a); border-radius: 6px; padding: 3px 12px; font-weight: 800; letter-spacing: 2px; font-size: 13px; transform: rotate(-3deg); }
+  .r-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid #e4e0d8; border-radius: 8px; overflow: hidden; margin-bottom: 22px; }
+  .r-meta > div { padding: 12px 16px; }
+  .r-meta > div + div { border-left: 1px solid #e4e0d8; }
+  .r-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: #8a908c; font-weight: 700; }
+  .r-v { font-weight: 600; margin-top: 1px; }
+  .r-line { display: flex; justify-content: space-between; gap: 18px; padding: 2px 0; }
+  .r-line span:first-child { color: #6b716d; }
+  table.r-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  .r-table th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: #fff; background: var(--rc, #1f5f4a); padding: 9px 12px; font-weight: 700; }
+  .r-table th.n, .r-table td.n { text-align: right; white-space: nowrap; }
+  .r-table td { padding: 11px 12px; border-bottom: 1px solid #eeebe4; vertical-align: top; }
+  .r-table td small { display: block; color: #8a908c; font-size: 11.5px; margin-top: 1px; }
+  .r-totals { margin-left: auto; width: 320px; margin-top: 10px; }
+  .r-totals .r-line { padding: 5px 0; }
+  .r-totals .grand { border-top: 2px solid #1d2220; margin-top: 6px; padding-top: 10px; font-size: 16px; font-weight: 800; }
+  .r-totals .grand span:first-child { color: #1d2220; }
+  .r-totals .paid { color: var(--rc, #1f5f4a); font-weight: 700; }
+  .r-pay { margin-top: 26px; padding: 14px 16px; background: #f7f5f0; border-radius: 8px; display: flex; gap: 28px; flex-wrap: wrap; }
+  .r-note { margin-top: 24px; font-size: 12px; color: #5b615e; white-space: pre-line; }
+  .r-foot { position: absolute; left: 58px; right: 58px; bottom: 34px; text-align: center; font-size: 11.5px; color: #8a908c; border-top: 1px solid #e4e0d8; padding-top: 10px; }
+
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px); background: #1f2421; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s; z-index: 20; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+
+  dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; max-width: 420px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.4); }
+  dialog::backdrop { background: rgba(20,24,22,.45); }
+  dialog h3 { margin: 0 0 6px; }
+  dialog p { margin: 0 0 18px; color: var(--muted); }
+  dialog .row { justify-content: flex-end; }
+
+  @media print {
+    body { background: #fff; }
+    .topbar, .panel, .stage-note, .toast { display: none !important; }
+    .layout { display: block; padding: 0; max-width: none; }
+    .paper-wrap { overflow: visible; padding: 0; }
+    .paper { box-shadow: none; margin: 0; width: auto; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1>Hotel Receipt Maker</h1>
+  <span class="spacer"></span>
+  <button class="btn" id="btnNew" title="Start a fresh receipt, keeping the hotel details">New receipt</button>
+  <button class="btn danger" id="btnReset" title="Put every field back to the demo values">Reset to demo</button>
+  <button class="btn" id="btnPrint">Print</button>
+  <button class="btn primary" id="btnPdf">Download PDF</button>
+</header>
+
+<main class="layout">
+  <section class="panel" aria-label="Receipt editor">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="hotel">Hotel</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="stay">Guest &amp; stay</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="charges">Charges</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="payment">Payment</button>
+    </div>
+
+    <!-- HOTEL -->
+    <div class="pane active" id="pane-hotel">
+      <div class="logo-box">
+        <div class="thumb"><img id="logoThumb" alt="Logo"></div>
+        <div class="actions">
+          <button class="btn small" id="btnLogo">Upload logo…</button>
+          <button class="btn small" id="btnLogoClear">Remove logo</button>
+          <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" hidden>
+        </div>
+      </div>
+      <label class="field"><span>Hotel name</span><input type="text" data-k="hotel.name"></label>
+      <label class="field"><span>Tagline (optional)</span><input type="text" data-k="hotel.tagline"></label>
+      <label class="field"><span>Address</span><textarea data-k="hotel.address" rows="2"></textarea></label>
+      <div class="grid2">
+        <label class="field"><span>Phone</span><input type="text" data-k="hotel.phone"></label>
+        <label class="field"><span>Email</span><input type="email" data-k="hotel.email"></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Website</span><input type="text" data-k="hotel.website"></label>
+        <label class="field"><span>Tax / registration no.</span><input type="text" data-k="hotel.taxId"></label>
+      </div>
+      <div class="field"><span class="label">Brand colour</span>
+        <div class="row"><input type="color" data-k="hotel.color"><span class="hint" style="margin:0">Used for the header line, title and table.</span></div>
+      </div>
+      <label class="field"><span>Footer line</span><input type="text" data-k="hotel.footer"></label>
+      <label class="field"><span>Note on the receipt</span><textarea data-k="hotel.note" rows="3"></textarea></label>
+      <p class="hint">Hotel details are saved in this browser, so they're there next time.</p>
+    </div>
+
+    <!-- STAY -->
+    <div class="pane" id="pane-stay">
+      <label class="field"><span>Guest name</span><input type="text" data-k="stay.guest"></label>
+      <div class="grid2">
+        <label class="field"><span>Guest email</span><input type="email" data-k="stay.email"></label>
+        <label class="field"><span>Guests</span><input type="number" min="1" step="1" data-k="stay.guests"></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Check-in</span><input type="date" data-k="stay.checkIn"></label>
+        <label class="field"><span>Check-out</span><input type="date" data-k="stay.checkOut"></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Room type</span><input type="text" data-k="stay.room"></label>
+        <label class="field"><span>Room no.</span><input type="text" data-k="stay.roomNo"></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Receipt no.</span><input type="text" data-k="stay.receiptNo"></label>
+        <label class="field"><span>Booking ref.</span><input type="text" data-k="stay.bookingRef"></label>
+      </div>
+      <label class="field"><span>Issued on</span><input type="date" data-k="stay.issued"></label>
+      <p class="hint" id="nightsHint"></p>
+    </div>
+
+    <!-- CHARGES -->
+    <div class="pane" id="pane-charges">
+      <div class="grid2">
+        <label class="field"><span>Rate per night</span><input type="number" min="0" step="0.01" data-k="charges.rate"></label>
+        <label class="field"><span>Currency</span>
+          <select data-k="charges.currency">
+            <option>USD</option><option>EUR</option><option>GBP</option><option>NGN</option><option>GHS</option>
+            <option>KES</option><option>ZAR</option><option>CAD</option><option>AUD</option><option>AED</option>
+            <option>INR</option><option>JPY</option><option>CHF</option>
+          </select>
+        </label>
+      </div>
+      <div class="field"><span class="label">Extra charges</span>
+        <div class="item-head"><span>Description</span><span>Qty</span><span>Price</span><span></span></div>
+        <div class="items" id="items"></div>
+        <button class="btn small" id="btnAddItem">+ Add a charge</button>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Tax / VAT %</span><input type="number" min="0" step="0.01" data-k="charges.taxPct"></label>
+        <label class="field"><span>Tax label</span><input type="text" data-k="charges.taxLabel"></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>City tax per guest per night</span><input type="number" min="0" step="0.01" data-k="charges.cityTax"></label>
+        <label class="field"><span>Discount</span><input type="number" min="0" step="0.01" data-k="charges.discount"></label>
+      </div>
+      <label class="check"><input type="checkbox" data-k="charges.taxOnExtras"> Apply tax to extra charges too</label>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="pane" id="pane-payment">
+      <label class="field"><span>Status</span>
+        <select data-k="payment.status">
+          <option value="PAID">Paid in full</option>
+          <option value="PARTIAL">Partly paid</option>
+          <option value="DUE">Payment due</option>
+        </select>
+      </label>
+      <div class="grid2">
+        <label class="field"><span>Amount paid</span><input type="number" min="0" step="0.01" data-k="payment.paid"></label>
+        <label class="field"><span>Payment date</span><input type="date" data-k="payment.date"></label>
+      </div>
+      <label class="check"><input type="checkbox" data-k="payment.paidInFull" id="paidFull"> Paid amount = total (keeps it in step as charges change)</label>
+      <p class="hint">Tick this for “Paid in full”; untick it to type a part payment.</p>
+      <label class="field"><span>Payment method</span><input type="text" data-k="payment.method"></label>
+      <label class="field"><span>Payment reference / transaction ID</span><input type="text" data-k="payment.reference"></label>
+    </div>
+  </section>
+
+  <section class="stage" aria-label="Receipt preview">
+    <div class="stage-note">Live preview. Everything on the left updates it. Download PDF saves it as <b id="fileNameHint"></b>.</div>
+    <div class="paper-wrap">
+      <article class="paper" id="paper"></article>
+    </div>
+  </section>
+</main>
+
+<dialog id="confirm">
+  <h3 id="confirmTitle"></h3>
+  <p id="confirmText"></p>
+  <div class="row"><button class="btn" id="confirmNo">Cancel</button><button class="btn primary" id="confirmYes">Continue</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ───────── Demo data (a made-up hotel; replace anything) ───────── */
+  const iso = (d) => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+
+  const DEFAULT_LOGO_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">' +
+    '<rect width="240" height="160" rx="18" fill="#1f5f4a"/>' +
+    '<path d="M40 118V70l40-30 40 30v48" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<path d="M62 118V92h36v26" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>' +
+    '<path d="M138 118c0-22 14-40 34-40s28 14 28 40" fill="none" stroke="#e8c874" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M132 118h76" stroke="#e8c874" stroke-width="9" stroke-linecap="round"/></svg>';
+
+  function demoHotel() {
+    return {
+      name: 'Harbourview Demo Hotel',
+      tagline: 'A sample hotel for demonstration',
+      address: '12 Sample Quay\nExample City, 000000',
+      phone: '+1 555 010 0177',
+      email: 'frontdesk@harbourview-demo.example',
+      website: 'harbourview-demo.example',
+      taxId: 'Reg. No. DEMO-0001',
+      color: '#1f5f4a',
+      footer: 'Thank you for staying with us.',
+      note: 'This is a sample receipt generated with demo details.',
+      logo: null, // filled in on first load (rasterised default)
+    };
+  }
+  function demoReceipt() {
+    const today = new Date();
+    const stamp = String(today.getFullYear()).slice(2) + String(today.getMonth() + 1).padStart(2, '0');
+    return {
+      stay: {
+        guest: 'Alex Sample', email: 'alex.sample@example.com', guests: 1,
+        checkIn: iso(addDays(today, -3)), checkOut: iso(today),
+        room: 'Deluxe King Room', roomNo: '412',
+        receiptNo: 'R-' + stamp + '-0001', bookingRef: 'BK-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+        issued: iso(today),
+      },
+      charges: {
+        rate: 177, currency: 'USD', items: [], taxPct: 0, taxLabel: 'VAT', cityTax: 0, discount: 0, taxOnExtras: true,
+      },
+      payment: { status: 'PAID', paid: 0, paidInFull: true, date: iso(today), method: 'Credit card', reference: '' },
+    };
+  }
+
+  /* ───────── State ───────── */
+  const HOTEL_KEY = 'hotelReceipts.hotel.v1';
+  const DRAFT_KEY = 'hotelReceipts.draft.v1';
+  const load = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } };
+
+  let hotel = Object.assign(demoHotel(), load(HOTEL_KEY) || {});
+  let draft = (function () {
+    const d = load(DRAFT_KEY), base = demoReceipt();
+    if (!d) return base;
+    return { stay: Object.assign(base.stay, d.stay), charges: Object.assign(base.charges, d.charges), payment: Object.assign(base.payment, d.payment) };
+  })();
+
+  const get = (path) => { const [a, b] = path.split('.'); return a === 'hotel' ? hotel[b] : draft[a][b]; };
+  const set = (path, v) => { const [a, b] = path.split('.'); if (a === 'hotel') hotel[b] = v; else draft[a][b] = v; };
+
+  /* ───────── Helpers ───────── */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+  const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+  function money(n, code, style) {
+    const c = code || draft.charges.currency;
+    try {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: c, currencyDisplay: style || 'symbol' }).format(n);
+    } catch (e) { return c + ' ' + n.toFixed(2); }
+  }
+  // The PDF's built-in font has no ₦ ₵ د.إ etc., so the PDF always spells the currency code (e.g. "USD 177.00").
+  const moneyPdf = (n) => {
+    const c = draft.charges.currency;
+    const digits = c === 'JPY' ? 0 : 2;
+    return c + ' ' + new Intl.NumberFormat('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+  };
+  function longDate(s) {
+    if (!s) return '';
+    const [y, m, d] = s.split('-').map(Number);
+    if (!y) return '';
+    return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function nightsBetween(a, b) {
+    if (!a || !b) return 0;
+    const [y1, m1, d1] = a.split('-').map(Number), [y2, m2, d2] = b.split('-').map(Number);
+    const diff = Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+    return diff > 0 ? diff : 0;
+  }
+
+  /* ───────── Calculations ───────── */
+  function compute() {
+    const s = draft.stay, c = draft.charges;
+    const nights = nightsBetween(s.checkIn, s.checkOut);
+    const roomTotal = round2(nights * num(c.rate));
+    const extras = c.items.map((it) => ({ desc: it.desc || 'Charge', qty: Math.max(0, num(it.qty)), price: num(it.price), total: round2(Math.max(0, num(it.qty)) * num(it.price)) }));
+    const extrasTotal = round2(extras.reduce((a, e) => a + e.total, 0));
+    const cityTax = round2(nights * Math.max(1, num(s.guests)) * num(c.cityTax));
+    const discount = round2(Math.min(num(c.discount), roomTotal + extrasTotal));
+    const taxable = Math.max(0, roomTotal + (c.taxOnExtras ? extrasTotal : 0) - (c.taxOnExtras ? discount : Math.min(discount, roomTotal)));
+    const tax = round2(taxable * num(c.taxPct) / 100);
+    const total = round2(roomTotal + extrasTotal - discount + tax + cityTax);
+    const paid = draft.payment.paidInFull ? total : round2(num(draft.payment.paid));
+    const balance = round2(total - paid);
+    return { nights, roomTotal, extras, extrasTotal, cityTax, discount, tax, total, paid, balance };
+  }
+
+  function receiptFileName() {
+    const clean = (s) => String(s || '').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '');
+    return 'Receipt-' + (clean(draft.stay.receiptNo) || 'draft') + (clean(draft.stay.guest) ? '-' + clean(draft.stay.guest) : '') + '.pdf';
+  }
+
+  /* ───────── Preview ───────── */
+  function renderPaper() {
+    const s = draft.stay, c = draft.charges, p = draft.payment, h = hotel, t = compute();
+    const status = p.status === 'PAID' && t.balance > 0.004 ? 'PARTIAL' : p.status;
+    const badge = status === 'PAID' ? 'PAID' : status === 'PARTIAL' ? 'PART PAID' : 'DUE';
+    const contact = [h.address, h.phone, h.email, h.website, h.taxId].filter(Boolean).join('\n');
+
+    const rows = [];
+    rows.push('<tr><td>' + esc(s.room || 'Room') + (s.roomNo ? ' (Room ' + esc(s.roomNo) + ')' : '') +
+      '<small>' + esc(longDate(s.checkIn)) + ' → ' + esc(longDate(s.checkOut)) + '</small></td>' +
+      '<td class="n">' + t.nights + ' night' + (t.nights === 1 ? '' : 's') + '</td>' +
+      '<td class="n">' + money(num(c.rate)) + '</td><td class="n">' + money(t.roomTotal) + '</td></tr>');
+    t.extras.forEach((e) => rows.push('<tr><td>' + esc(e.desc) + '</td><td class="n">' + e.qty + '</td><td class="n">' + money(e.price) + '</td><td class="n">' + money(e.total) + '</td></tr>'));
+
+    const lines = [];
+    lines.push('<div class="r-line"><span>Subtotal</span><span>' + money(t.roomTotal + t.extrasTotal) + '</span></div>');
+    if (t.discount) lines.push('<div class="r-line"><span>Discount</span><span>−' + money(t.discount) + '</span></div>');
+    if (num(c.taxPct)) lines.push('<div class="r-line"><span>' + esc(c.taxLabel || 'Tax') + ' (' + num(c.taxPct) + '%)</span><span>' + money(t.tax) + '</span></div>');
+    if (t.cityTax) lines.push('<div class="r-line"><span>City tax</span><span>' + money(t.cityTax) + '</span></div>');
+    lines.push('<div class="r-line grand"><span>Total</span><span>' + money(t.total) + '</span></div>');
+    lines.push('<div class="r-line paid"><span>Paid</span><span>' + money(t.paid) + '</span></div>');
+    lines.push('<div class="r-line"><span>Balance due</span><span>' + money(t.balance) + '</span></div>');
+
+    $('#paper').style.setProperty('--rc', h.color || '#1f5f4a');
+    $('#paper').innerHTML =
+      '<div class="r-head"><div class="r-brand">' + (h.logo ? '<img src="' + esc(h.logo) + '" alt="">' : '') +
+        '<div><div class="r-name">' + esc(h.name) + '</div>' + (h.tagline ? '<div class="r-tag">' + esc(h.tagline) + '</div>' : '') + '</div></div>' +
+        '<div class="r-contact">' + esc(contact) + '</div></div>' +
+      '<div class="r-title"><h2>RECEIPT</h2><span class="r-badge">' + badge + '</span></div>' +
+      '<div class="r-meta"><div>' +
+        '<div class="r-k">Billed to</div><div class="r-v">' + esc(s.guest) + '</div>' + (s.email ? '<div>' + esc(s.email) + '</div>' : '') +
+        '<div style="margin-top:8px" class="r-line"><span>Guests</span><span>' + esc(s.guests) + '</span></div></div><div>' +
+        '<div class="r-line"><span>Receipt no.</span><span class="r-v">' + esc(s.receiptNo) + '</span></div>' +
+        '<div class="r-line"><span>Booking ref.</span><span class="r-v">' + esc(s.bookingRef) + '</span></div>' +
+        '<div class="r-line"><span>Issued</span><span class="r-v">' + esc(longDate(s.issued)) + '</span></div>' +
+        '<div class="r-line"><span>Stay</span><span class="r-v">' + t.nights + ' night' + (t.nights === 1 ? '' : 's') + '</span></div></div></div>' +
+      '<table class="r-table"><thead><tr><th>Description</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
+      '<div class="r-totals">' + lines.join('') + '</div>' +
+      '<div class="r-pay"><div><div class="r-k">Payment method</div><div class="r-v">' + esc(p.method || '—') + '</div></div>' +
+        '<div><div class="r-k">Payment date</div><div class="r-v">' + esc(longDate(p.date) || '—') + '</div></div>' +
+        (p.reference ? '<div><div class="r-k">Reference</div><div class="r-v">' + esc(p.reference) + '</div></div>' : '') + '</div>' +
+      (h.note ? '<div class="r-note">' + esc(h.note) + '</div>' : '') +
+      '<div class="r-foot">' + esc(h.footer) + '</div>';
+
+    $('#nightsHint').textContent = t.nights
+      ? t.nights + ' night' + (t.nights === 1 ? '' : 's') + ' × ' + money(num(c.rate)) + ' = ' + money(t.roomTotal)
+      : 'Check-out must be after check-in.';
+    $('#fileNameHint').textContent = receiptFileName();
+  }
+
+  /* ───────── Editor wiring ───────── */
+  function fillInputs() {
+    $$('[data-k]').forEach((el) => {
+      const v = get(el.dataset.k);
+      if (el.type === 'checkbox') el.checked = !!v; else el.value = v == null ? '' : v;
+    });
+    $('#logoThumb').src = hotel.logo || '';
+    $('#logoThumb').style.visibility = hotel.logo ? 'visible' : 'hidden';
+    syncPaidField();
+    renderItems();
+  }
+  function syncPaidField() {
+    const field = $('[data-k="payment.paid"]');
+    field.disabled = !!draft.payment.paidInFull;
+    if (draft.payment.paidInFull) field.value = compute().paid;
+  }
+
+  let saveTimer;
+  function persist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { save(HOTEL_KEY, hotel); save(DRAFT_KEY, draft); }, 250);
+  }
+  function changed() { renderPaper(); syncPaidField(); persist(); }
+
+  $$('[data-k]').forEach((el) => {
+    const handler = () => {
+      let v = el.type === 'checkbox' ? el.checked : el.value;
+      if (el.type === 'number') v = el.value === '' ? '' : num(el.value);
+      set(el.dataset.k, v);
+      if (el.dataset.k === 'payment.status') {
+        // Paid in full follows the total; part-paid and due take an amount (due starts at nothing).
+        draft.payment.paidInFull = v === 'PAID';
+        if (v === 'DUE') draft.payment.paid = 0;
+        if (v === 'PARTIAL' && !num(draft.payment.paid)) draft.payment.paid = round2(compute().total / 2);
+        $('#paidFull').checked = draft.payment.paidInFull;
+        $('[data-k="payment.paid"]').value = draft.payment.paid;
+      }
+      changed();
+    };
+    el.addEventListener('input', handler);
+    el.addEventListener('change', handler);
+  });
+
+  $$('.tab').forEach((tab) => tab.addEventListener('click', () => {
+    $$('.tab').forEach((x) => x.setAttribute('aria-selected', String(x === tab)));
+    $$('.pane').forEach((p) => p.classList.toggle('active', p.id === 'pane-' + tab.dataset.tab));
+  }));
+
+  /* Extra charges */
+  function renderItems() {
+    const box = $('#items');
+    box.innerHTML = '';
+    draft.charges.items.forEach((it, i) => {
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = '<input type="text" placeholder="e.g. Breakfast" value="' + esc(it.desc) + '">' +
+        '<input type="number" min="0" step="1" value="' + esc(it.qty) + '">' +
+        '<input type="number" min="0" step="0.01" value="' + esc(it.price) + '">' +
+        '<button class="x" title="Remove" aria-label="Remove charge">×</button>';
+      const [d, q, pr] = $$('input', row);
+      d.addEventListener('input', () => { it.desc = d.value; changed(); });
+      q.addEventListener('input', () => { it.qty = num(q.value); changed(); });
+      pr.addEventListener('input', () => { it.price = num(pr.value); changed(); });
+      $('.x', row).addEventListener('click', () => { draft.charges.items.splice(i, 1); renderItems(); changed(); });
+      box.appendChild(row);
+    });
+  }
+  $('#btnAddItem').addEventListener('click', () => {
+    draft.charges.items.push({ desc: '', qty: 1, price: 0 });
+    renderItems(); changed();
+    const last = $$('#items .item').pop(); if (last) $('input', last).focus();
+  });
+
+  /* Logo upload: any image → resized PNG data URL (so the PDF can embed it) */
+  function rasterise(src, maxW, maxH) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const w0 = img.naturalWidth || 240, h0 = img.naturalHeight || 160;
+        const k = Math.min(1, maxW / w0, maxH / h0) || 1;
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/png'));
+      };
+      img.onerror = () => reject(new Error('Could not read that image.'));
+      img.src = src;
+    });
+  }
+  $('#btnLogo').addEventListener('click', () => $('#logoFile').click());
+  $('#logoFile').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (f.size > 8 * 1024 * 1024) { toast('That image is over 8 MB. Pick a smaller one.'); return; }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        hotel.logo = await rasterise(reader.result, 600, 400);
+        fillInputs(); changed(); toast('Logo updated');
+      } catch (err) { toast(err.message); }
+    };
+    reader.onerror = () => toast('Could not read that file.');
+    reader.readAsDataURL(f);
+  });
+  $('#btnLogoClear').addEventListener('click', () => { hotel.logo = null; fillInputs(); changed(); toast('Logo removed'); });
+
+  /* ───────── PDF ───────── */
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+    const n = parseInt(m ? m[1] : '1f5f4a', 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function logoSize(dataUrl) {
+    return new Promise((resolve) => {
+      if (!dataUrl) return resolve(null);
+      const img = new Image();
+      img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
+    });
+  }
+
+  async function buildPdf() {
+    if (!window.jspdf) throw new Error('The PDF library did not load (vendor/jspdf.umd.min.js is missing).');
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const s = draft.stay, c = draft.charges, p = draft.payment, h = hotel, t = compute();
+    const [R, G, B] = hexToRgb(h.color);
+    const W = 210, M = 18, RIGHT = W - M;
+    const status = p.status === 'PAID' && t.balance > 0.004 ? 'PARTIAL' : p.status;
+    const badge = status === 'PAID' ? 'PAID' : status === 'PARTIAL' ? 'PART PAID' : 'DUE';
+    const ink = [29, 34, 32], grey = [107, 113, 109], light = [138, 144, 140];
+
+    const setText = (rgb, size, style) => { doc.setTextColor(...rgb); doc.setFontSize(size); doc.setFont('helvetica', style || 'normal'); };
+    let y = M;
+
+    // Header: logo + name on the left, contact on the right
+    let textX = M;
+    const dim = await logoSize(h.logo);
+    if (dim) {
+      const maxW = 32, maxH = 17, k = Math.min(maxW / dim.w, maxH / dim.h);
+      const lw = dim.w * k, lh = dim.h * k;
+      try { doc.addImage(h.logo, 'PNG', M, y, lw, lh); textX = M + lw + 5; } catch (e) { /* skip a logo jsPDF cannot embed */ }
+    }
+    setText(ink, 17, 'bold');
+    const nameLines = doc.splitTextToSize(h.name || '', 82 - (textX - M));
+    doc.text(nameLines, textX, y + 6);
+    let leftBottom = y + 6 + (nameLines.length - 1) * 6.5;
+    if (h.tagline) { setText(grey, 9, 'normal'); doc.text(doc.splitTextToSize(h.tagline, 82 - (textX - M)), textX, leftBottom + 5); leftBottom += 5; }
+
+    const contact = [].concat(String(h.address || '').split('\n'), [h.phone, h.email, h.website, h.taxId]).filter(Boolean);
+    setText([74, 80, 77], 8.5, 'normal');
+    let cy = y + 3;
+    contact.forEach((ln) => doc.splitTextToSize(ln, 80).forEach((w) => { doc.text(w, RIGHT, cy, { align: 'right' }); cy += 4.2; }));
+    y = Math.max(leftBottom, cy, y + (dim ? 17 : 8)) + 5;
+    doc.setDrawColor(R, G, B); doc.setLineWidth(0.9); doc.line(M, y, RIGHT, y);
+    y += 14;
+
+    // Title + status badge
+    setText([R, G, B], 22, 'bold');
+    doc.setCharSpace(1.2); doc.text('RECEIPT', M, y); doc.setCharSpace(0);
+    doc.setDrawColor(R, G, B); doc.setLineWidth(0.6);
+    setText([R, G, B], 10, 'bold');
+    const bw = doc.getTextWidth(badge) + 9;
+    doc.roundedRect(RIGHT - bw, y - 6, bw, 8.5, 1.4, 1.4);
+    doc.text(badge, RIGHT - bw / 2, y - 0.4, { align: 'center' });
+    y += 9;
+
+    // Meta box
+    const boxH = 30;
+    doc.setDrawColor(228, 224, 216); doc.setLineWidth(0.3);
+    doc.roundedRect(M, y, RIGHT - M, boxH, 2, 2);
+    doc.line(M + (RIGHT - M) / 2, y, M + (RIGHT - M) / 2, y + boxH);
+    setText(light, 7.5, 'bold'); doc.text('BILLED TO', M + 5, y + 6);
+    setText(ink, 11, 'bold'); doc.text(doc.splitTextToSize(s.guest || '', 70)[0] || '', M + 5, y + 12);
+    setText(grey, 9, 'normal'); if (s.email) doc.text(doc.splitTextToSize(s.email, 70)[0], M + 5, y + 17);
+    doc.text('Guests: ' + (s.guests || 1), M + 5, y + 23);
+    const mx = M + (RIGHT - M) / 2 + 5, mr = RIGHT - 5;
+    [['Receipt no.', s.receiptNo], ['Booking ref.', s.bookingRef], ['Issued', longDate(s.issued)], ['Stay', t.nights + ' night' + (t.nights === 1 ? '' : 's')]].forEach(([k, v], i) => {
+      const ly = y + 7 + i * 6.2;
+      setText(grey, 9, 'normal'); doc.text(k, mx, ly);
+      setText(ink, 9, 'bold'); doc.text(String(v || ''), mr, ly, { align: 'right' });
+    });
+    y += boxH + 10;
+
+    // Table
+    const col = { desc: M + 3, qty: 128, rate: 156, amt: RIGHT - 3 };
+    const header = () => {
+      doc.setFillColor(R, G, B); doc.rect(M, y, RIGHT - M, 8, 'F');
+      setText([255, 255, 255], 8, 'bold');
+      doc.text('DESCRIPTION', col.desc, y + 5.3);
+      doc.text('QTY', col.qty, y + 5.3, { align: 'right' });
+      doc.text('RATE', col.rate, y + 5.3, { align: 'right' });
+      doc.text('AMOUNT', col.amt, y + 5.3, { align: 'right' });
+      y += 8;
+    };
+    header();
+    const rows = [{ desc: (s.room || 'Room') + (s.roomNo ? ' (Room ' + s.roomNo + ')' : ''), sub: longDate(s.checkIn) + ' to ' + longDate(s.checkOut), qty: t.nights + ' night' + (t.nights === 1 ? '' : 's'), rate: moneyPdf(num(c.rate)), amt: moneyPdf(t.roomTotal) }]
+      .concat(t.extras.map((e) => ({ desc: e.desc, qty: String(e.qty), rate: moneyPdf(e.price), amt: moneyPdf(e.total) })));
+    rows.forEach((r) => {
+      const lines = doc.splitTextToSize(r.desc, 88);
+      const rh = 7 + (lines.length - 1) * 4.4 + (r.sub ? 4.6 : 0);
+      if (y + rh > 262) { doc.addPage(); y = M; header(); }
+      setText(ink, 9.5, 'normal'); doc.text(lines, col.desc, y + 5.2);
+      if (r.sub) { setText(light, 8, 'normal'); doc.text(r.sub, col.desc, y + 5.2 + (lines.length - 1) * 4.4 + 4.4); }
+      setText(ink, 9.5, 'normal');
+      doc.text(r.qty, col.qty, y + 5.2, { align: 'right' });
+      doc.text(r.rate, col.rate, y + 5.2, { align: 'right' });
+      doc.text(r.amt, col.amt, y + 5.2, { align: 'right' });
+      y += rh;
+      doc.setDrawColor(238, 235, 228); doc.setLineWidth(0.25); doc.line(M, y, RIGHT, y);
+    });
+    y += 7;
+
+    // Totals
+    const tx = 126;
+    const line = (label, value, o) => {
+      o = o || {};
+      if (y > 268) { doc.addPage(); y = M; }
+      if (o.rule) { doc.setDrawColor(29, 34, 32); doc.setLineWidth(0.5); doc.line(tx, y - 3.6, RIGHT, y - 3.6); }
+      setText(o.big ? ink : grey, o.big ? 11.5 : 9.5, o.big ? 'bold' : 'normal'); doc.text(label, tx, y);
+      setText(o.color || ink, o.big ? 11.5 : 9.5, o.bold || o.big ? 'bold' : 'normal'); doc.text(value, RIGHT, y, { align: 'right' });
+      y += o.big ? 8 : 6;
+    };
+    line('Subtotal', moneyPdf(t.roomTotal + t.extrasTotal));
+    if (t.discount) line('Discount', '-' + moneyPdf(t.discount));
+    if (num(c.taxPct)) line((c.taxLabel || 'Tax') + ' (' + num(c.taxPct) + '%)', moneyPdf(t.tax));
+    if (t.cityTax) line('City tax', moneyPdf(t.cityTax));
+    y += 2;
+    line('Total', moneyPdf(t.total), { big: true, rule: true });
+    line('Paid', moneyPdf(t.paid), { bold: true, color: [R, G, B] });
+    line('Balance due', moneyPdf(t.balance));
+    y += 6;
+
+    // Payment strip
+    if (y > 250) { doc.addPage(); y = M; }
+    doc.setFillColor(247, 245, 240); doc.roundedRect(M, y, RIGHT - M, 15, 2, 2, 'F');
+    let px = M + 5;
+    [['PAYMENT METHOD', p.method || '-'], ['PAYMENT DATE', longDate(p.date) || '-']].concat(p.reference ? [['REFERENCE', p.reference]] : []).forEach(([k, v]) => {
+      setText(light, 7, 'bold'); doc.text(k, px, y + 5.5);
+      setText(ink, 9.5, 'bold'); doc.text(doc.splitTextToSize(String(v), 50)[0], px, y + 11);
+      px += 56;
+    });
+    y += 22;
+
+    if (h.note) { setText(grey, 8.8, 'normal'); const nl = doc.splitTextToSize(h.note, RIGHT - M); doc.text(nl, M, y); y += nl.length * 4.4; }
+
+    // Footer on every page
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      doc.setDrawColor(228, 224, 216); doc.setLineWidth(0.3); doc.line(M, 280, RIGHT, 280);
+      setText(light, 8.5, 'normal');
+      doc.text(h.footer || '', W / 2, 285, { align: 'center' });
+      if (pages > 1) doc.text('Page ' + i + ' of ' + pages, RIGHT, 285, { align: 'right' });
+    }
+    return doc;
+  }
+
+  $('#btnPdf').addEventListener('click', async () => {
+    const btn = $('#btnPdf'); btn.disabled = true;
+    try {
+      const doc = await buildPdf();
+      doc.save(receiptFileName());
+      toast('Receipt downloaded');
+    } catch (err) { toast(err.message || 'Could not create the PDF.'); }
+    finally { btn.disabled = false; }
+  });
+  $('#btnPrint').addEventListener('click', () => window.print());
+
+  // "New receipt" takes the next number in the series (R-2412-0001 → R-2412-0002).
+  function nextNumber(no) {
+    const m = /^(.*?)(\d+)$/.exec(no || '');
+    return m ? m[1] + String(Number(m[2]) + 1).padStart(m[2].length, '0') : (no || 'R-0001');
+  }
+
+  /* ───────── New / reset ───────── */
+  function confirmDialog(title, text, yesLabel) {
+    return new Promise((resolve) => {
+      const d = $('#confirm');
+      $('#confirmTitle').textContent = title; $('#confirmText').textContent = text; $('#confirmYes').textContent = yesLabel || 'Continue';
+      const done = (v) => { d.close(); $('#confirmYes').onclick = $('#confirmNo').onclick = null; resolve(v); };
+      $('#confirmYes').onclick = () => done(true);
+      $('#confirmNo').onclick = () => done(false);
+      d.addEventListener('cancel', () => resolve(false), { once: true });
+      d.showModal();
+    });
+  }
+
+  $('#btnNew').addEventListener('click', async () => {
+    const keepNo = nextNumber(draft.stay.receiptNo);
+    const fresh = demoReceipt();
+    fresh.stay.receiptNo = keepNo;
+    fresh.stay.checkIn = iso(new Date()); fresh.stay.checkOut = iso(addDays(new Date(), 1));
+    fresh.stay.guest = ''; fresh.stay.email = '';
+    fresh.charges.rate = draft.charges.rate; fresh.charges.currency = draft.charges.currency;
+    fresh.charges.taxPct = draft.charges.taxPct; fresh.charges.taxLabel = draft.charges.taxLabel;
+    fresh.charges.cityTax = draft.charges.cityTax; fresh.charges.taxOnExtras = draft.charges.taxOnExtras;
+    fresh.stay.room = draft.stay.room;
+    fresh.payment.method = draft.payment.method;
+    draft = fresh;
+    fillInputs(); changed(); toast('New receipt ready (' + keepNo + ')');
+    $$('.tab')[1].click();
+    $('[data-k="stay.guest"]').focus();
+  });
+
+  $('#btnReset').addEventListener('click', async () => {
+    const ok = await confirmDialog('Reset everything?', 'This puts the hotel details, logo and receipt back to the demo values. It can’t be undone.', 'Reset');
+    if (!ok) return;
+    hotel = demoHotel(); hotel.logo = await rasterise('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_LOGO_SVG), 600, 400);
+    draft = demoReceipt();
+    fillInputs(); changed(); toast('Reset to demo');
+  });
+
+  /* ───────── Toast ───────── */
+  let toastTimer;
+  function toast(msg) {
+    const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  /* ───────── Start ───────── */
+  (async function init() {
+    if (!hotel.logo && !load(HOTEL_KEY)) {
+      try { hotel.logo = await rasterise('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_LOGO_SVG), 600, 400); } catch (e) { /* no default logo */ }
+    }
+    fillInputs(); renderPaper();
+    if (!load(HOTEL_KEY)) persist();
+  })();
+})();
+</script>
+</body>
+</html>
