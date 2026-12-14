@@ -109,9 +109,41 @@
     body { background: #fff; }
     .topbar, .panel, .stage-note, .toast { display: none !important; }
     .layout { display: block; padding: 0; max-width: none; }
+    body.view-phone .phone-wrap { display: flex !important; }
+    .phone { box-shadow: none; border-radius: 0; }
+    .viewswitch { display: none !important; }
     .paper-wrap { overflow: visible; padding: 0; }
     .paper { box-shadow: none; margin: 0; width: auto; border-radius: 0; }
   }
+  .viewswitch { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); margin-bottom: 12px; }
+  .viewswitch button { border: 0; background: transparent; padding: 8px 16px; font-weight: 550; font-size: 14px; cursor: pointer; }
+  .viewswitch button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+  body.view-phone .paper-wrap { display: none; }
+  body:not(.view-phone) .phone-wrap { display: none; }
+  .phone-wrap { display: flex; justify-content: center; padding: 4px 0 10px; }
+  .phone { --pc: #1f5f4a; width: 390px; background: #f2f3f5; color: #14161a; border-radius: 38px; overflow: hidden; box-shadow: 0 0 0 9px #14161a, 0 18px 50px rgba(0,0,0,.28); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; position: relative; }
+  .ph-status { display: flex; justify-content: space-between; align-items: center; padding: 14px 26px 6px; font-size: 15px; font-weight: 650; background: #fff; }
+  .ph-status .r { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .ph-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 12px; background: #fff; font-weight: 650; font-size: 17px; }
+  .ph-bar svg { width: 22px; height: 22px; }
+  .ph-hero { background: #fff; text-align: center; padding: 6px 22px 22px; border-bottom: 1px solid #e6e8ec; }
+  .ph-logo { width: 54px; height: 54px; border-radius: 14px; object-fit: contain; background: #fff; border: 1px solid #e6e8ec; margin: 4px auto 8px; display: block; }
+  .ph-hname { font-size: 14px; color: #5b616b; }
+  .ph-check { width: 58px; height: 58px; border-radius: 50%; background: var(--pc); margin: 14px auto 10px; display: grid; place-items: center; }
+  .ph-check svg { width: 30px; height: 30px; }
+  .ph-state { font-size: 15px; font-weight: 650; color: var(--pc); }
+  .ph-amt { font-size: 34px; font-weight: 750; letter-spacing: -.5px; margin: 4px 0 2px; }
+  .ph-when { font-size: 13px; color: #6b717b; }
+  .ph-card { background: #fff; border-radius: 16px; margin: 12px 14px 0; padding: 6px 16px; }
+  .ph-card h4 { margin: 12px 0 2px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #8a909a; font-weight: 650; }
+  .ph-row { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; font-size: 14px; border-bottom: 1px solid #eef0f3; }
+  .ph-row:last-child { border-bottom: 0; }
+  .ph-row span:first-child { color: #6b717b; flex: none; }
+  .ph-row span:last-child { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+  .ph-row.total span { color: #14161a; font-size: 16px; font-weight: 750; }
+  .ph-note { margin: 14px 22px 0; text-align: center; font-size: 12px; color: #8a909a; line-height: 1.4; }
+  .ph-home { height: 5px; width: 134px; background: #14161a; border-radius: 3px; margin: 22px auto 9px; }
+  @media (max-width: 460px) { .phone { width: 100%; max-width: 390px; } }
   .imgview { position: fixed; inset: 0; background: rgba(20,18,14,.82); z-index: 50; display: none; flex-direction: column; align-items: center; gap: 12px; padding: 16px; overflow: auto; }
   .imgview.open { display: flex; }
   .imgview img { width: min(100%, 760px); height: auto; border-radius: 6px; background: #fff; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
@@ -137,6 +169,7 @@
       <button class="tab" role="tab" aria-selected="false" data-tab="stay">Guest &amp; stay</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="charges">Charges</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="payment">Payment</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="phone">Phone</button>
     </div>
 
     <!-- HOTEL -->
@@ -237,13 +270,31 @@
       <label class="field"><span>Payment method</span><input type="text" data-k="payment.method"></label>
       <label class="field"><span>Payment reference / transaction ID</span><input type="text" data-k="payment.reference"></label>
     </div>
+
+    <!-- PHONE -->
+    <div class="pane" id="pane-phone">
+      <p class="hint">Settings for the mobile view: what the phone's status bar shows.</p>
+      <div class="grid2">
+        <label class="field"><span>Clock</span><input type="text" data-k="phone.time" placeholder="9:41"></label>
+        <label class="field"><span>Battery %</span><input type="number" min="1" max="100" step="1" data-k="phone.battery"></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Network</span>
+          <select data-k="phone.net"><option>5G</option><option>4G</option><option>LTE</option><option>3G</option><option>Wi-Fi</option></select></label>
+        <label class="field"><span>Signal bars (1–4)</span><input type="number" min="1" max="4" step="1" data-k="phone.bars"></label>
+      </div>
+    </div>
   </section>
 
   <section class="stage" aria-label="Receipt preview">
     <div class="stage-note">Live preview. Everything on the left updates it. Download PDF saves it as <b id="fileNameHint"></b>.</div>
+    <div class="viewswitch" role="group" aria-label="Receipt view">
+      <button id="vDoc" aria-pressed="true">Document</button><button id="vPhone" aria-pressed="false">Phone</button>
+    </div>
     <div class="paper-wrap">
       <article class="paper" id="paper"></article>
     </div>
+    <div class="phone-wrap"><div class="phone" id="phone"></div></div>
   </section>
 </main>
 
@@ -303,6 +354,7 @@
         rate: 177, currency: 'USD', items: [], taxPct: 0, taxLabel: 'VAT', cityTax: 0, discount: 0, taxOnExtras: true,
       },
       payment: { status: 'PAID', paid: 0, paidInFull: true, date: iso(today), method: 'Credit card', reference: '' },
+      phone: { time: '9:41', battery: 87, net: '5G', bars: 4 },
     };
   }
 
@@ -316,7 +368,7 @@
   let draft = (function () {
     const d = load(DRAFT_KEY), base = demoReceipt();
     if (!d) return base;
-    return { stay: Object.assign(base.stay, d.stay), charges: Object.assign(base.charges, d.charges), payment: Object.assign(base.payment, d.payment) };
+    return { stay: Object.assign(base.stay, d.stay), charges: Object.assign(base.charges, d.charges), payment: Object.assign(base.payment, d.payment), phone: Object.assign(base.phone, d.phone) };
   })();
 
   const get = (path) => { const [a, b] = path.split('.'); return a === 'hotel' ? hotel[b] : draft[a][b]; };
@@ -426,6 +478,65 @@
     $('#fileNameHint').textContent = receiptFileName();
   }
 
+
+  /* ───────── Phone (mobile) view ───────── */
+  const VIEW_KEY = 'hotelReceipts.view.v1';
+  let view = load(VIEW_KEY) === 'doc' ? 'doc' : 'phone';
+  function applyView() {
+    document.body.classList.toggle('view-phone', view === 'phone');
+    $('#vDoc').setAttribute('aria-pressed', String(view === 'doc'));
+    $('#vPhone').setAttribute('aria-pressed', String(view === 'phone'));
+    save(VIEW_KEY, view);
+  }
+  function shortDate(s) {
+    if (!s) return '';
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function renderPhone() {
+    const s = draft.stay, c = draft.charges, p = draft.payment, h = hotel, ph = draft.phone, t = compute();
+    const status = p.status === 'PAID' && t.balance > 0.004 ? 'PARTIAL' : p.status;
+    const state = status === 'PAID' ? 'Payment successful' : status === 'PARTIAL' ? 'Part payment received' : 'Payment due';
+    const shown = status === 'DUE' ? t.balance : t.paid;
+    const bars = Math.min(4, Math.max(1, Math.round(num(ph.bars)) || 4));
+    const bat = Math.min(100, Math.max(1, Math.round(num(ph.battery)) || 100));
+    const barSvg = '<svg width="18" height="12" viewBox="0 0 18 12">' + [0, 1, 2, 3].map((i) =>
+      '<rect x="' + (i * 5) + '" y="' + (9 - i * 3) + '" width="3" height="' + (3 + i * 3) + '" rx="1" fill="#14161a" opacity="' + (i < bars ? 1 : 0.25) + '"/>').join('') + '</svg>';
+    const wifi = '<svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="#14161a" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 14 0"/><path d="M4.2 7a6 6 0 0 1 8.6 0"/><circle cx="8.5" cy="10" r="1" fill="#14161a"/></svg>';
+    const batSvg = '<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#14161a" opacity=".45"/><rect x="2" y="2" width="' + (20 * bat / 100).toFixed(1) + '" height="9" rx="2" fill="' + (bat <= 20 ? '#d93025' : '#14161a') + '"/><rect x="25" y="4" width="2" height="5" rx="1" fill="#14161a" opacity=".45"/></svg>';
+    const row = (k, v) => v === '' || v == null ? '' : '<div class="ph-row"><span>' + esc(k) + '</span><span>' + esc(v) + '</span></div>';
+    const nights = t.nights + ' night' + (t.nights === 1 ? '' : 's');
+
+    let charges = row((s.room || 'Room') + ' · ' + nights, money(t.roomTotal));
+    t.extras.forEach((e) => { charges += row(e.desc + (e.qty > 1 ? ' × ' + e.qty : ''), money(e.total)); });
+    if (t.discount) charges += row('Discount', '−' + money(t.discount));
+    if (num(c.taxPct)) charges += row((c.taxLabel || 'Tax') + ' (' + num(c.taxPct) + '%)', money(t.tax));
+    if (t.cityTax) charges += row('City tax', money(t.cityTax));
+    charges += '<div class="ph-row total"><span>Total</span><span>' + money(t.total) + '</span></div>';
+    if (t.balance > 0.004) charges += row('Balance due', money(t.balance));
+
+    const checkIcon = status === 'DUE'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+    $('#phone').style.setProperty('--pc', status === 'DUE' ? '#c2410c' : (h.color || '#1f5f4a'));
+    $('#phone').innerHTML =
+      '<div class="ph-status"><span>' + esc(ph.time || '9:41') + '</span><span class="r">' + barSvg +
+        (ph.net === 'Wi-Fi' ? wifi : '<span>' + esc(ph.net || '5G') + '</span>') + batSvg + '</span></div>' +
+      '<div class="ph-bar"><svg viewBox="0 0 24 24" fill="none" stroke="#14161a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Booking receipt</span>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="#14161a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></div>' +
+      '<div class="ph-hero">' + (h.logo ? '<img class="ph-logo" src="' + esc(h.logo) + '" alt="">' : '') +
+        '<div class="ph-hname">' + esc(h.name) + '</div>' +
+        '<div class="ph-check">' + checkIcon + '</div><div class="ph-state">' + state + '</div>' +
+        '<div class="ph-amt">' + money(shown) + '</div><div class="ph-when">' + esc(shortDate(p.date || s.issued)) + '</div></div>' +
+      '<div class="ph-card"><h4>Stay</h4>' + row('Guest', s.guest) + row('Check-in', shortDate(s.checkIn)) + row('Check-out', shortDate(s.checkOut)) +
+        row('Room', (s.room || '') + (s.roomNo ? ' · ' + s.roomNo : '')) + row('Guests', s.guests) + row('Duration', nights) + '</div>' +
+      '<div class="ph-card"><h4>Charges</h4>' + charges + '</div>' +
+      '<div class="ph-card"><h4>Details</h4>' + row('Receipt no.', s.receiptNo) + row('Booking ref.', s.bookingRef) + row('Method', p.method) + row('Reference', p.reference) + '</div>' +
+      (h.note || h.footer ? '<div class="ph-note">' + esc([h.note, h.footer].filter(Boolean).join(' ')) + '</div>' : '') +
+      '<div class="ph-home"></div>';
+  }
+
   /* ───────── Editor wiring ───────── */
   function fillInputs() {
     $$('[data-k]').forEach((el) => {
@@ -448,7 +559,7 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => { save(HOTEL_KEY, hotel); save(DRAFT_KEY, draft); }, 250);
   }
-  function changed() { renderPaper(); syncPaidField(); persist(); }
+  function changed() { renderPaper(); renderPhone(); syncPaidField(); persist(); }
 
   $$('[data-k]').forEach((el) => {
     const handler = () => {
@@ -689,18 +800,33 @@
   $('#btnPdf').addEventListener('click', async () => {
     const btn = $('#btnPdf'); btn.disabled = true;
     try {
-      const doc = await buildPdf();
-      doc.save(receiptFileName());
+      if (view === 'phone') {
+        const canvas = await capture($('#phone'), 3);
+        const w = $('#phone').offsetWidth, h = $('#phone').offsetHeight;
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'px', format: [w, h], orientation: w > h ? 'l' : 'p', hotfixes: ['px_scaling'] });
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, w, h);
+        pdf.save(receiptFileName());
+      } else {
+        const doc = await buildPdf();
+        doc.save(receiptFileName());
+      }
       toast('Receipt downloaded');
     } catch (err) { toast(err.message || 'Could not create the PDF.'); }
     finally { btn.disabled = false; }
   });
 
+  async function capture(el, scale) {
+    if (!window.html2canvas) throw new Error('The image library did not load.');
+    const id = el.id;
+    return html2canvas(el, { scale, backgroundColor: view === 'phone' ? '#f2f3f5' : '#ffffff', useCORS: true,
+      onclone: (d) => { const p = d.getElementById(id); p.style.boxShadow = 'none'; p.style.margin = '0'; p.style.borderRadius = '0'; } });
+  }
   $('#btnImg').addEventListener('click', async () => {
     const btn = $('#btnImg'); btn.disabled = true; btn.textContent = 'Preparing…';
     try {
       if (!window.html2canvas) throw new Error('The image library did not load.');
-      const canvas = await html2canvas($('#paper'), { scale: 2, backgroundColor: '#ffffff', useCORS: true, onclone: (d) => { const p = d.getElementById('paper'); p.style.boxShadow = 'none'; p.style.margin = '0'; p.style.borderRadius = '0'; } });
+      const canvas = await capture(view === 'phone' ? $('#phone') : $('#paper'), 2);
       const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Could not create the image.');
       const name = receiptFileName().replace(/\.pdf$/, '.png');
@@ -716,6 +842,9 @@
     finally { btn.disabled = false; btn.textContent = 'Save as image'; }
   });
   $('#imgClose').addEventListener('click', () => $('#imgview').classList.remove('open'));
+  $('#vDoc').addEventListener('click', () => { view = 'doc'; applyView(); });
+  $('#vPhone').addEventListener('click', () => { view = 'phone'; applyView(); });
+  applyView();
   $('#btnPrint').addEventListener('click', () => window.print());
 
   // "New receipt" takes the next number in the series (R-2412-0001 → R-2412-0002).
@@ -774,7 +903,7 @@
     if (!hotel.logo && !load(HOTEL_KEY)) {
       try { hotel.logo = await rasterise('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_LOGO_SVG), 600, 400); } catch (e) { /* no default logo */ }
     }
-    fillInputs(); renderPaper();
+    fillInputs(); renderPaper(); renderPhone();
     if (!load(HOTEL_KEY)) persist();
   })();
 })();
